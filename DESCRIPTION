@@ -1,0 +1,40 @@
+Package: monteriskr
+Title: Bayesian Demand Modeling and Monte Carlo Risk Analysis for
+        Events
+Version: 0.1.1
+Authors@R: c(
+    person("Aryaan", "Swain", email = "aryaanswain@gmail.com", role = c("aut", "cre", "cph")),
+    person("Sahil", "Singh", email = "singhsahil2910@gmail.com", role = "ctb"),
+    person("Amrit", "Pal", email = "amrit.pal@vit.ac.in", role = "ctb"))
+Description: Supports event planning under uncertain demand. Past attendance
+    is modelled with a Bayesian negative binomial regression fitted with the
+    'brms' package, Bürkner (2017) <doi:10.18637/jss.v080.i01>. Events that sold
+    out are treated as right-censored at venue capacity, so capped attendance is
+    not mistaken for true demand. Draws from the posterior predictive
+    distribution drive a Monte Carlo simulation of demand, attendance (capped at
+    capacity), revenue and profit for a planned set of events, given ticket
+    price, variable cost and fixed cost. Risk is summarised by the mean,
+    quantiles, probability of a loss, Value at Risk and Conditional Value at
+    Risk, Rockafellar and Uryasev (2000) <doi:10.21314/JOR.2000.038>, and
+    alternative scenarios can be compared side by side. Helpers check input
+    data and generate synthetic example events.
+License: MIT + file LICENSE
+URL: https://github.com/aryaanswain-13/monteriskr
+BugReports: https://github.com/aryaanswain-13/monteriskr/issues
+Encoding: UTF-8
+LazyData: true
+Depends: R (>= 3.5.0)
+Imports: brms, stats, utils
+Suggests: ggplot2, knitr, posterior, rmarkdown, rstan, testthat (>=
+        3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.0
+NeedsCompilation: no
+Packaged: 2026-11-27 05:08:03 UTC; aryaan
+Author: Aryaan Swain [aut, cre, cph],
+  Sahil Singh [ctb],
+  Amrit Pal [ctb]
+Maintainer: Aryaan Swain <aryaanswain@gmail.com>
+Repository: CRAN
+Date/Publication: 2026-12-22 08:20:02 UTC

@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Event demand and risk with monteriskr</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Event demand and risk with monteriskr</h1>
+
+
+
+<div id="the-problem" class="section level2">
+<h2>The problem</h2>
+<p>An event planner wants to know not just the <em>expected</em> profit
+of a plan, but how bad it could get. Two things make this harder than it
+looks:</p>
+<ul>
+<li>Attendance is a count, and it is <strong>capped by venue
+capacity</strong>. When an event sells out, the recorded attendance is
+only a lower bound on true demand.</li>
+<li>A plan is judged on risk (how likely is a loss? how large is the
+loss in a bad tail?), which needs a full distribution of outcomes, not a
+single forecast.</li>
+</ul>
+<p><code>monteriskr</code> fits a Bayesian negative binomial demand
+model that treats sold-out events as right-censored, then simulates
+profit from the posterior and summarises the risk.</p>
+</div>
+<div id="data-format" class="section level2">
+<h2>Data format</h2>
+<p><code>fit_demand()</code> takes an ordinary data frame, for example
+one read with <code>read.csv()</code>, with one row per past event:</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Required</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>outcome (e.g. <code>attendance</code>)</td>
+<td>yes</td>
+<td>non-negative whole numbers, no blanks</td>
+</tr>
+<tr class="even">
+<td>covariates (e.g. <code>day_type</code>, <code>marketing</code>)</td>
+<td>optional</td>
+<td>no blanks; numeric ones not constant; factors need at least 2
+levels</td>
+</tr>
+<tr class="odd">
+<td>capacity</td>
+<td>optional</td>
+<td>one number, or the name of a column of positive values</td>
+</tr>
+</tbody>
+</table>
+<p>There are at least 8 rows (20 or more recommended). Rows where
+attendance equals capacity are treated as sold out. Do not name a column
+<code>censored</code>: the package uses that name internally.</p>
+<p>The bundled <code>example_events</code> data has two extra columns
+(<code>true_demand</code>, <code>sold_out</code>) that exist only
+because it is simulated; real data does not need them.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">head</span>(example_events)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="co">#&gt;   day_type  marketing true_demand attendance sold_out</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co">#&gt; 1  weekend  0.4554501         377        250     TRUE</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co">#&gt; 2  weekend  0.7048373         375        250     TRUE</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co">#&gt; 3  weekday  1.0351035         188        188    FALSE</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co">#&gt; 4  weekend -0.6089264         167        167    FALSE</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co">#&gt; 5  weekday  0.5049551         270        250     TRUE</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="co">#&gt; 6  weekday -1.7170087          93         93    FALSE</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="fu">check_data</span>(example_events, <span class="at">outcome =</span> <span class="st">&quot;attendance&quot;</span>,</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>           <span class="at">covariates =</span> <span class="fu">c</span>(<span class="st">&quot;day_type&quot;</span>, <span class="st">&quot;marketing&quot;</span>), <span class="at">capacity =</span> <span class="dv">250</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="co">#&gt; --- monteriskr Data Check ---</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="co">#&gt; Status: PASSED</span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="co">#&gt; Observations: 60</span></span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="co">#&gt; No data quality issues detected.</span></span></code></pre></div>
+</div>
+<div id="fitting-the-demand-model" class="section level2">
+<h2>Fitting the demand model</h2>
+<p>Fitting compiles a Stan model, which takes about a minute the first
+time, so this vignette loads a pre-computed fit. The call that produced
+it is shown in the comment.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># fit &lt;- fit_demand(example_events, outcome = &quot;attendance&quot;,</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">#                   covariates = c(&quot;day_type&quot;, &quot;marketing&quot;), capacity = 250,</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#                   chains = 2, iter = 1000, seed = 1)</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;example_fit.rds&quot;</span>, <span class="at">package =</span> <span class="st">&quot;monteriskr&quot;</span>))</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">summary</span>(fit<span class="sc">$</span>brmsfit)<span class="sc">$</span>fixed[, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>], <span class="dv">3</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt;                 Estimate Est.Error l-95% CI u-95% CI</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt; Intercept          5.192     0.045    5.104    5.287</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; day_typeweekend    0.397     0.082    0.250    0.570</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; marketing          0.294     0.040    0.220    0.372</span></span></code></pre></div>
+<p>The coefficients are on the log scale: a weekend event has roughly
+<code>exp(0.4)</code>, about 1.5 times, the expected demand of a weekday
+event, all else equal. The default prior is <code>normal(0, 1)</code> on
+the coefficients.</p>
+<div id="check-the-fit-before-trusting-it" class="section level3">
+<h3>Check the fit before trusting it</h3>
+<p>Look at the sampler diagnostics every time. Divergent transitions or
+a large Rhat mean the posterior, and everything simulated from it, may
+be unreliable.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>np <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">nuts_params</span>(fit<span class="sc">$</span>brmsfit)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">c</span>(<span class="at">divergences =</span> <span class="fu">sum</span>(np<span class="sc">$</span>Value[np<span class="sc">$</span>Parameter <span class="sc">==</span> <span class="st">&quot;divergent__&quot;</span>]),   <span class="co"># want 0</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="at">max_rhat    =</span> <span class="fu">round</span>(<span class="fu">max</span>(brms<span class="sc">::</span><span class="fu">rhat</span>(fit<span class="sc">$</span>brmsfit), <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="dv">3</span>))  <span class="co"># want &lt; 1.01</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; divergences    max_rhat </span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt;       0.000       1.001</span></span></code></pre></div>
+<p>If they are bad, try fewer covariates, more iterations, or a higher
+<code>adapt_delta</code> (for example
+<code>fit_demand(..., control = list(adapt_delta = 0.95))</code>). This
+matters most when almost every past event sold out: those rows say only
+that demand was at least capacity, so there is little for the model to
+learn from.</p>
+</div>
+</div>
+<div id="simulating-a-plan" class="section level2">
+<h2>Simulating a plan</h2>
+<p>Describe the planned events as a data frame with the same covariate
+columns. <code>simulate_risk()</code> draws a posterior parameter set
+for each run, simulates demand for every event, caps it at capacity and
+derives revenue and profit. Prices and costs are your assumptions, not
+model output.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>plan <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="at">day_type  =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;weekday&quot;</span>, <span class="st">&quot;weekend&quot;</span>, <span class="st">&quot;weekend&quot;</span>),</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>                     <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;weekday&quot;</span>, <span class="st">&quot;weekend&quot;</span>)),</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  <span class="at">marketing =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>)</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>risk <span class="ot">&lt;-</span> <span class="fu">simulate_risk</span>(fit, plan, <span class="at">n_sims =</span> <span class="dv">4000</span>, <span class="at">price =</span> <span class="dv">40</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>                      <span class="at">variable_cost =</span> <span class="dv">5</span>, <span class="at">fixed_cost =</span> <span class="dv">3000</span>, <span class="at">seed =</span> <span class="dv">2</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>risk</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; --- monteriskr Risk Simulation ---</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; Simulations: 4000 | Events: 3</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt; Mean attendance per event: 177.9, 246.8, 249.6</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt; Sell-out probability per event: 0.068, 0.903, 0.984</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt; Total profit: mean 14602.7, 5% quantile 12208.2, 95% quantile 17250</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt; Use risk_summary() for VaR/CVaR.</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">hist</span>(risk<span class="sc">$</span>total_profit, <span class="at">breaks =</span> <span class="dv">40</span>, <span class="at">main =</span> <span class="st">&quot;Total profit across the 3 events&quot;</span>,</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;Profit&quot;</span>, <span class="at">col =</span> <span class="st">&quot;grey85&quot;</span>, <span class="at">border =</span> <span class="st">&quot;white&quot;</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> <span class="fu">mean</span>(risk<span class="sc">$</span>total_profit), <span class="at">lwd =</span> <span class="dv">2</span>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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btSXZnzu27ev6eaoFdNHH31km222WcXVOZ/vsccepr9c6e2337Ytt9wyVza2I4AAAggggEAMBRI3E7RugqrWlyZNmthee+1lCnRuueUWmzBhguOdPXu2nXnmmfbAAw+4FpoYmlMkBBBAAAEEEKhhgcQFQLqspWDnjjvusG7duplGfmnI3owZMxzlCy+84LbpEtipp55aw7wcHgEEEEAAAQTiKJC4S2Ca+0cju/SnG54GKbhx3xFHHGGHHXaYmxAx2MYjAggggAACCCAQFUhcABQtvOYz0CUxpWDiJs0GraR+QkqNGjVyj/yDAAIIIIAAAggEAom7BKaC33///bbddttZw4YN3WWwdHeH15xAulcYCQEEEEAAAQQQqCiQuADo1VdfdYHNtttua5dccombFHG//fazESNGVKwbzxFAAAEEEEAAgbQCibsEduedd9ohhxwSTlaoW2JcffXVdu6557qRYbT6pD3PrEQAAQQQQACBiEDiAqBZs2alXNpSH6Brr73W1q5daxr51bp1a+vZs2ekiiwigAACCCCAAAKpAom7BKZOzmPHjk2thf9s6NCh9rvf/c6OOeYY0/3CSAgggAACCCCAQCaBxAVA6tz83HPPudaeYPLDoHL33HOP7b///tajRw/79NNPg9U8IoAAAggggAACKQKJC4COP/54u+qqq9xMz5rtOZo0FP6xxx5zd4IPJkaMbmcZAQQQQAABBBCQQOL6AKnQV155pRsBphuhVkwNGjSwe++9137/+9/ndVPTiq/nOQIIIIAAAgiUvkAiAyCdFs0BlO1mpL/5zW9K/+xRQwQQQKAKAuvWrXO5NYlsppRtW6bXsB6BJAokNgBKIjZlRgABBGpSQMGNbhiteyhmSkGQlGk76xEoFQECoFI5k9QDAQQQyCGgAEhThgS3CsqRnc0IlLRA4jpBl/TZoHIIIIAAAgggUBQBWoCKwsxBEEAAgeoVUOuO/riEVb3O7L10BAiASudcUhMEEChjAQU/U6dOtTVr1mRU6NSpU8ZtbECg3AS4BFZuZ5z6IoAAAggggIARAPEmQAABBBBAAIGyEyAAKrtTToURQAABBBBAgACI9wACCCCAAAIIlJ0AAVDZnXIqjAACCCCAAAIEQLwHEEAAAQQQQKDsBBgGX3annAojgEDcBFatWpWxSLVr17bgL2OmAm6oVauW25vKlKlc9evXdzNK16lTp4BHZlcIFFeAAKi43hwNAQQQSBFYunSpzZgxI2Vd9Em9evVshx12iK4qyvL06dNt0aJFaY+1ySab2DbbbJN2GysRSIoAl8CScqYoJwIIIIAAAggUTIAAqGCU7AgBBBBAAAEEkiLAJbAKZ+qxxx6zCy64oMLayk9//PFH+/zzz61r166VN7IGAQQQQAABBGItQABU4fT06dPH9ttvvwprKz89/PDDrUOHDpU3sAYBBBBAAAEEYi9AAFThFDVq1Mj0lytpFETduvDlcmI7AggggAACcRSgD1AczwplQgABBBBAAIFqFaAJo1p52TkCCCCw4QKe57l5d7LtKZi/J1setiGAwH8ECID+Y8ESAgggEDsBXWrXRIizZ8/OWrY2bdpk3c5GBBBIFSAASvXgGQIIIBA7gXXr1tnPP/+ctVwEQFl52IhAJYGcfYDeeustNyx80qRJlV7MCgQQQAABBBBAIIkCOQOgZs2a2SuvvGJdunRxf8OHD7f58+cnsa6UGQEEEEAAAQQQcAI5A6BddtnFpkyZYh988IGbH2fo0KHWunVr69evn40aNcpWr14NJQIIIIAAAgggkCiBnAFQUJs99tjDbrnlFvvuu+/sqaeeshYtWtjAgQOtVatWdv7557tZkYO8PCKAAAII/K/AmjVrLNMfRgggUHMCVe4E/c0339iECRPs448/tsWLF9tee+1l7733nguOLr/8chsyZEjN1YYjI4AAAjER0ND1efPmub9MRdpyyy1to402yrSZ9QggUI0CeQVAuu+V7pH14IMP2rvvvmtbbLGFnXTSSe75Tjvt5Ir3xBNP2HHHHWdHHnmk7b777tVYZHaNAAIIIIAAAghsmEDOAOjNN9+0nj17uqPo/lfPPvus9erVq9JtIHr37u3y6BcPCQEEEEAAAQQQiLNAzgCocePG9re//c1OOOEE23zzzTPWpUGDBjZ37lzXOpQxExsQQAABBBBAAIEYCOTsBK3Oz+edd569+uqr9tVXX4VFPuuss1I6Pmu2Ul0aIyGAAAIIIBAILF++3LL9aZLHtWvX5vwL9scjAoUSyNkCpAMdcsghNm7cOPfXrl07U+c+TYy4884724033uhGgRWqQOwHAQQQQKA0BDT6bdq0aVkrs+uuu9qcOXPc90qmjC1btrQ6depk2sx6BNZLIGcANH36dHvjjTds8uTJtv3227uD6KZ748ePdyO//vSnP5lag+rXr79eBeBFCCCAQJwE1BqRK+kzUPfnIm24gH5QL1q0KOvNXjXtCgmBQgvkDIBee+0102WwIPiJFuDEE090l8c0NL5Dhw7RTUVb1n8ejVLTr4PmzZsX7bgcCAEESlNAwY0u9+vSTKak+26pfyQJAQSSK5DzJ8yOO+5o77//vn377beVavn888+7wEMzQxczqbl08ODB1rZtW9fypOZR/UJo2rSpde7c2S666CJbunRpMYvEsRBAoIQEVq5cmbPfSglVl6ogUJYCOVuAunbtapqsS/P+XHXVVa4laMWKFe7WGFdccYUde+yx1qhRo6LhzZo1y7p37276laZjq0+SWn70fMGCBfb111/byJEj7cknnzS1XrVv375oZeNACCCAAAIIIJAMgZwBUMOGDe2dd96xww47zA466KCUWh1zzDF22223payr7ic33HCDa/kZM2aMaeh9unTddde5uYruv/9+u+aaa9JlYR0CCCCAAAIIlLFAzktgstl6663tk08+cZfBnnvuOXvxxRfdNXLN/rzpppsWlW/ixIl28sknZwx+VJh69eq5+5S9/PLLRS0bB0MAAQQQQACBZAjkbAGKVkMd//RXk2nvvfd2I9BOP/30rMUYO3asu2t91kxsRAABBBCosoCuDGjgyS+//JLxtdqu+eFICMRVIK93py6BDR8+3GbPnm2rVq2qVJcPP/yw0rrqWtG/f39TEKRbbmh2avXxUQdoDUlVH6CZM2faQw895FqpdJmMhAACCCBQWAF93i5ZsiRlctyKR9Aoue22267iap4jEBuBnAGQRn8deuihboRVt27dbJNNNqnRwnfp0sVdjhs0aJANGDAg7VBV3bts9OjR1qNHjxotKwdHAIHSFFDrhqbgyDZUnnmCCnfu8/FWHhICVRHIGQBpJJX+I6sPULH7+2SqiOYcUrnUGqU5iNTqs3r1amvVqpW7RMekWZnkWI8AAoUQ0JetRqRqRGymVNPdBTKVK4nr9R2kz3lNT5Ap6XM/2/0qM72O9eUrkDMA0q8c/UeOS/ATPVWafVrBkP6WLVtmU6dOdZfBmjVrxrTpUSiWEUCg4AL6bMz2haztpMIJ4F04S/b0vwI5R4EdcMAB7jrvZ599FguzYcOG2ZVXXplSluuvv97NBRTMWL3DDju4S2ApmXiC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IPvqq6+q/2AcoUYFck/FW6PF4+AIIIAAAggggEDhBQiACm/KHhFAAAEEEEAg5gIEQDE/QRQPAQQQQAABBAovQABUeFP2iAACCCCAAAIxFyAAivkJongIIIAAAgggUHgBAqDCm7JHBBBAAAEEEIi5AAFQzE8QxUMAAQQQQACBwgsQABXelD0igAACCCCAQMwFmAixGk6QbtA6depU22mnnaph7+yyosDatWvtiy++sF/96lcVN/G8GgTWrFlj06dPt06dOlXD3tllRQHd6mXGjBm24447VtzE82oQwLsaUGO6SwKgmJ4YioUAAggggAAC1SfAJbDqs2XPCCCAAAIIIBBTAQKgmJ4YioUAAggggAAC1SdAAFR9tuwZAQQQQAABBGIqQAAU0xNDsRBAAAEEEECg+gQIgKrPlj0jgAACCCCAQEwFCIBiemIoFgIIIIAAAghUnwABUPXZsmcEEEAAAQQQiKkAAVBMTwzFQgABBBBAAIHqEyAAqj5b9owAAggggAACMRUgAIrpiaFYCCCAAAIIIFB9AgRAOWx1X69cyfO8XFmsUHlyHiiBGZYvX5611IWyK9R+shY2ARtzefOeL+xJzOWdz9EK9d7NZz/5lCfOeXJ552NQzDxxtiz1shEAZTjDo0ePti5duliDBg1s8803t/POO89++eWXlNwTJkywE044wTbddFNr166dDRkyJGW7nhQqT6Udl8iKf/3rX7bZZpulrc2///1v23///a1x48a211572euvv56Sb+nSpTZ48GDr2LGjNW/e3I466ij76aefqiVPyk4T/CSTt97bF110kbVq1crq1q1r2267rQ0dOtR049Mg4R1I5P+YyTu6B9l36NDBzjnnnOhqwzuFI68n2bxfffVV23PPPa1Ro0a2zz772K233prywxTvvIhLK5Mf6ZIqCEyZMsXzAx+vX79+3ttvv+3dfvvt3iabbOKdeuqpYU7/Q8vzgx6vf//+nh/kePfdd5/nf1F71157bcHzhDsssYUnn3zSq1+/vud/IFWq2RtvvOG2/eMf//AmTpzonXXWWV7Dhg3dcpD53HPP9fwvDu+1117z3nrrLc8PWL3OnTt7fgtGkMUrVJ5whwleyOZ90kkneX4g711//fXee++9511xxRWeHwi5x6DKhbLMZz/BMZP8mM07Wi8/8FETsnf22WdHVxfsvYu35z4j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" /><!-- --></p>
+</div>
+<div id="risk-metrics" class="section level2">
+<h2>Risk metrics</h2>
+<p><code>risk_summary()</code> reports the headline numbers. Loss is
+<code>-profit</code>; VaR is the <code>level</code>-quantile of loss and
+CVaR is the average loss at or beyond VaR (the average of the worst
+<code>1 - level</code> share of outcomes). A negative VaR means a profit
+even in the bad tail.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">risk_summary</span>(risk, <span class="at">level =</span> <span class="fl">0.95</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co">#&gt; --- monteriskr Risk Summary ---</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; Simulations: 4000 | VaR/CVaR level: 0.95 (loss = -profit)</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; Total profit:</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt;  mean_profit sd_profit p05_profit median_profit p95_profit prob_loss    var</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt;        14603      1499      12208         14555      17250         0 -12208</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt;    cvar</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt;  -11399</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; Per event:</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt;  event mean_profit sd_profit p05_profit median_profit p95_profit prob_loss</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt;      1        3228      1414        990          3160       5750   0.00825</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co">#&gt;      2        5640       436       4840          5750       5750   0.00000</span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co">#&gt;      3        5735       159       5750          5750       5750   0.00000</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co">#&gt;    var  cvar mean_attendance prob_sold_out</span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co">#&gt;   -990  -454             178         0.068</span></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a><span class="co">#&gt;  -4840 -3976             247         0.903</span></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a><span class="co">#&gt;  -5750 -5735             250         0.984</span></span></code></pre></div>
+</div>
+<div id="comparing-scenarios" class="section level2">
+<h2>Comparing scenarios</h2>
+<p>Run <code>simulate_risk()</code> once per alternative and compare.
+The first scenario is the baseline.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>weekend <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">day_type =</span> <span class="fu">factor</span>(<span class="st">&quot;weekend&quot;</span>, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;weekday&quot;</span>, <span class="st">&quot;weekend&quot;</span>)),</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>                      <span class="at">marketing =</span> <span class="dv">1</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>cheap  <span class="ot">&lt;-</span> <span class="fu">simulate_risk</span>(fit, weekend, <span class="at">n_sims =</span> <span class="dv">4000</span>, <span class="at">price =</span> <span class="dv">30</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>                        <span class="at">variable_cost =</span> <span class="dv">5</span>, <span class="at">fixed_cost =</span> <span class="dv">3000</span>, <span class="at">seed =</span> <span class="dv">3</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>pricey <span class="ot">&lt;-</span> <span class="fu">simulate_risk</span>(fit, weekend, <span class="at">n_sims =</span> <span class="dv">4000</span>, <span class="at">price =</span> <span class="dv">50</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>                        <span class="at">variable_cost =</span> <span class="dv">5</span>, <span class="at">fixed_cost =</span> <span class="dv">3000</span>, <span class="at">seed =</span> <span class="dv">3</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="fu">compare_scenarios</span>(<span class="at">price_30 =</span> cheap, <span class="at">price_50 =</span> pricey)</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; --- monteriskr Scenario Comparison ---</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt; VaR/CVaR level: 0.95 (loss = -profit) | baseline: price_30</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt;  scenario n_events mean_profit sd_profit p05_profit median_profit p95_profit</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt;  price_30        1        3174       304       2650          3250       3250</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt;  price_50        1        8113       547       7170          8250       8250</span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co">#&gt;  prob_loss   var  cvar mean_attendance diff_mean_profit</span></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="co">#&gt;      5e-04 -2650 -2006             247                0</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="co">#&gt;      0e+00 -7170 -6010             247             4939</span></span></code></pre></div>
+<p>Demand here does not respond to price, because price is not a model
+covariate: price changes are assumptions you impose. If price varies in
+your history, add it as a covariate and supply the planned price in
+<code>newdata</code>.</p>
+</div>
+<div id="why-censoring-matters" class="section level2">
+<h2>Why censoring matters</h2>
+<p>Treating capped attendance as true demand makes the data look less
+variable than it is and understates demand. A parameter-recovery study
+(50 simulated datasets of 150 events per scenario, known true
+parameters; script in the package source under <code>data-raw/</code>)
+compared the censored model with a naive one that ignores capacity:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>val <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;validation_results.rds&quot;</span>, <span class="at">package =</span> <span class="st">&quot;monteriskr&quot;</span>))</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>s <span class="ot">&lt;-</span> val<span class="sc">$</span>summary</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>s <span class="ot">&lt;-</span> s[s<span class="sc">$</span>scenario <span class="sc">==</span> <span class="st">&quot;heavy_censoring&quot;</span> <span class="sc">&amp;</span> s<span class="sc">$</span>parameter <span class="sc">!=</span> <span class="st">&quot;Intercept&quot;</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>       <span class="fu">c</span>(<span class="st">&quot;model&quot;</span>, <span class="st">&quot;parameter&quot;</span>, <span class="st">&quot;truth&quot;</span>, <span class="st">&quot;bias&quot;</span>, <span class="st">&quot;coverage90&quot;</span>)]</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>s<span class="sc">$</span>bias <span class="ot">&lt;-</span> <span class="fu">round</span>(s<span class="sc">$</span>bias, <span class="dv">3</span>); s<span class="sc">$</span>coverage90 <span class="ot">&lt;-</span> <span class="fu">round</span>(s<span class="sc">$</span>coverage90, <span class="dv">2</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(s, <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">&quot;About 25% of events sold out. Bias = mean(estimate - truth); coverage90 = share of 90% intervals containing the truth.&quot;</span>)</span></code></pre></div>
+<table>
+<caption>About 25% of events sold out. Bias = mean(estimate - truth);
+coverage90 = share of 90% intervals containing the truth.</caption>
+<thead>
+<tr class="header">
+<th align="left">model</th>
+<th align="left">parameter</th>
+<th align="right">truth</th>
+<th align="right">bias</th>
+<th align="right">coverage90</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">censored</td>
+<td align="left">day_typeweekend</td>
+<td align="right">0.3</td>
+<td align="right">0.010</td>
+<td align="right">0.92</td>
+</tr>
+<tr class="even">
+<td align="left">naive</td>
+<td align="left">day_typeweekend</td>
+<td align="right">0.3</td>
+<td align="right">-0.093</td>
+<td align="right">0.23</td>
+</tr>
+<tr class="odd">
+<td align="left">censored</td>
+<td align="left">marketing</td>
+<td align="right">0.2</td>
+<td align="right">0.003</td>
+<td align="right">0.96</td>
+</tr>
+<tr class="even">
+<td align="left">naive</td>
+<td align="left">marketing</td>
+<td align="right">0.2</td>
+<td align="right">-0.055</td>
+<td align="right">0.06</td>
+</tr>
+<tr class="odd">
+<td align="left">censored</td>
+<td align="left">shape</td>
+<td align="right">20.0</td>
+<td align="right">0.058</td>
+<td align="right">0.84</td>
+</tr>
+<tr class="even">
+<td align="left">naive</td>
+<td align="left">shape</td>
+<td align="right">20.0</td>
+<td align="right">10.298</td>
+<td align="right">0.26</td>
+</tr>
+</tbody>
+</table>
+<p>With about a quarter of events sold out, the censored model is close
+to unbiased while the naive model understates the weekend and marketing
+effects, overstates the shape parameter, and its intervals rarely
+contain the truth. When almost nothing sells out, the two agree. Fits
+that did not converge (Rhat above 1.05) were excluded for both models
+and are counted in the stored results.</p>
+</div>
+<div id="scope-and-limitations-v0.1" class="section level2">
+<h2>Scope and limitations (v0.1)</h2>
+<ul>
+<li>One count outcome, covariates, optional capacity censoring.</li>
+<li>No time-series structure; events are treated as exchangeable given
+covariates.</li>
+<li>Risk comes from posterior and demand uncertainty only; prices and
+costs are fixed inputs.</li>
+<li><code>total_profit</code> sums profit over the events in
+<code>newdata</code>.</li>
+<li>Mostly sold-out histories are weakly informative and can make the
+sampler struggle (see “Check the fit” above); there is no safe sell-out
+threshold.</li>
+<li>“Sold out” means <code>attendance &gt;= capacity</code>. If a full
+house in your data is really 98-99% of listed capacity, consider setting
+an effective capacity, otherwise the model will tend to over-predict
+sell-outs.</li>
+<li>There is no time trend: attendance drifting over seasons is not
+captured unless you add a covariate for it.</li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
